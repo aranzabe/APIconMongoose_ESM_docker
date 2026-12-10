@@ -1,23 +1,39 @@
-# Usa Node 20 como base
-FROM node:20-alpine
+# =========================
+# Desarrollo (activo)
+# =========================
+FROM node:24-alpine
 
-# Directorio de trabajo
 WORKDIR /usr/src/app
 
-# Copia package.json y package-lock.json
+# Instala todas las dependencias (incluidas dev) para hot-reload
 COPY package*.json ./
+RUN npm ci
 
-# Instala dependencias
-RUN npm install
-
-# Copia todo el proyecto
+# Copia el código (en dev se sobreescribe con el bind mount)
 COPY . .
 
-# Expone el puerto de la app
 EXPOSE 9090
 
-# Variable de entorno para producción (opcional)
-# ENV NODE_ENV=production
+CMD ["npm", "run", "dev"]
 
-# Comando para iniciar la app
-CMD ["node", "app/app.js"]
+# =========================
+# Producción (ejemplo)
+# =========================
+# FROM node:24-alpine
+#
+# WORKDIR /usr/src/app
+#
+# # Instala solo dependencias de producción de forma reproducible
+# COPY package*.json ./
+# RUN npm ci --omit=dev
+#
+# # Copia el código de la aplicación
+# COPY . .
+#
+# ENV NODE_ENV=production
+# EXPOSE 9090
+#
+# # Ejecuta como usuario no root
+# USER node
+#
+# CMD ["node", "app/app.js"]

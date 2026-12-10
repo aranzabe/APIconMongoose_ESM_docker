@@ -1,28 +1,82 @@
-
+# =========================
+# Desarrollo (activo)
+# =========================
 services:
   mongo:
-    image: mongo:7.0   # Última versión estable
+    image: mongo:8.0
     container_name: mongo_db
-    restart: always
+    restart: unless-stopped
     ports:
-      - "27018:27017"
+      - "${DB_PORT_HOST:-27018}:27017"
     environment:
-      MONGO_INITDB_ROOT_USERNAME: fernando
-      MONGO_INITDB_ROOT_PASSWORD: Chubaca2025
-      MONGO_INITDB_DATABASE: ejemplo
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
+      MONGO_INITDB_DATABASE: ${DB_DATABASE}
     volumes:
       - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
 
   app:
     build: .
     container_name: node_app
-    restart: always
+    restart: unless-stopped
     ports:
-      - "9090:9090"
+      - "${PORT:-9090}:9090"
     env_file:
       - .env
+    volumes:
+      - .:/usr/src/app
+      - node_modules:/usr/src/app/node_modules
     depends_on:
-      - mongo
+      mongo:
+        condition: service_healthy
+    command: npm run dev
 
 volumes:
   mongo_data:
+  node_modules:
+
+# =========================
+# Producción (ejemplo)
+# =========================
+# services:
+#   mongo:
+#     image: mongo:8.0
+#     container_name: mongo_db
+#     restart: unless-stopped
+#     # En producción, evita exponer Mongo si no es necesario
+#     # ports:
+#     #   - "${DB_PORT_HOST:-27018}:27017"
+#     environment:
+#       MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER}
+#       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
+#       MONGO_INITDB_DATABASE: ${DB_DATABASE}
+#     volumes:
+#       - mongo_data:/data/db
+#     healthcheck:
+#       test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+#       interval: 10s
+#       timeout: 5s
+#       retries: 5
+#       start_period: 10s
+#
+#   app:
+#     build: .
+#     container_name: node_app
+#     restart: unless-stopped
+#     ports:
+#       - "${PORT:-9090}:9090"
+#     env_file:
+#       - .env
+#     depends_on:
+#       mongo:
+#         condition: service_healthy
+#     # Sin bind mount ni volumen node_modules: usa el código/ CMD de imagen (Dockerfile de producción)
+#
+# volumes:
+#   mongo_data:

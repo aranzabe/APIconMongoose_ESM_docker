@@ -56,7 +56,7 @@ class Server {
         this.app.listen(process.env.PORT, () => {
             console.log(kleur.green().bold(`🟢 Servidor API escuchando en: ${process.env.PORT}`));
         })
-        console.log(kleur.blue().bold(`🔵 Mongo: ${process.env.DB_PORT}  /  Datos de conexión: ${process.env.DB_DATABASE} ${process.env.DB_URL}. Conectando...`));
+        console.log(kleur.blue().bold(`🔵 Mongo DB: ${process.env.DB_DATABASE}. Conectando...`));
     }
 }
 
